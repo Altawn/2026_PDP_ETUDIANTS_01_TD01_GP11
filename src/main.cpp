@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <DHT.h>
+#include "esp_sleep.h"
 
 // Define the pins that we will use
 #define CAPTEUR 33
@@ -13,40 +14,51 @@ void setup() {
   // Initialiser le port série pour le debug
   Serial.begin(115200);
   
-  
+ 
   pinMode(LED, OUTPUT);
   
   // Initialiser le capteur DHT
   dht.begin();
   
-  Serial.println("Démarrage du capteur DHT11...");
-}
-
-void loop() {
-  // Effectuer une mesure toutes les 5s
-  delay(5000);
+  Serial.println("Démarrage");
+  
+  // Petite pause 
+  delay(2000);
   
   // Lecture de l'humidité
   float humidity = dht.readHumidity();
-  // Lecture de la température 
+  // Lecture de la températuree
   float temperature = dht.readTemperature();
   
   // Vérifier si la lecture a échoué
   if (isnan(humidity) || isnan(temperature)) {
-    Serial.println("Erreur de lecture du capteur DHT11!");
-    return;
+    Serial.println("Erreur");
+  } else {
+    // Afficher l'humidité 
+    Serial.print("\nHumidité: ");
+    Serial.print(humidity);
+    Serial.println(" %");
+    
+    // Afficher la température 
+    Serial.print("Température: ");
+    Serial.print(temperature);
+    Serial.println(" °C");
   }
   
-  // Afficher l'humidité 
-  Serial.print("Humidité: ");
-  Serial.print(humidity);
-  Serial.println(" %");
+  // Configuration du Deep Sleep
+  Serial.println("\nDeep Sleep pendant 5 secondes");
   
-  // Afficher la température 
-  Serial.print("Température: ");
-  Serial.print(temperature);
-  Serial.println(" °C");
+  // Attendre que tous les messages soient envoyés
+  Serial.flush();
   
-  // Séparateur pour plus de lisibilité
-  Serial.println("-------------------");
+  // Configurer le réveil par timer
+  esp_sleep_enable_timer_wakeup(5000000); 
+  
+  // Entrer en Deep Sleep
+  esp_deep_sleep_start();
+  
+}
+
+void loop() {
+ 
 }
